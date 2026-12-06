@@ -1,13 +1,13 @@
-package com.example.Mart_POS;
+package com.ali.minimart;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class MartPosApplication {
+public class MinimartPosApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(MartPosApplication.class, args);
+		SpringApplication.run(MinimartPosApplication.class, args);
 	}
 
 }
