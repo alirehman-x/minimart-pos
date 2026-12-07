@@ -10,6 +10,13 @@
 
 ---
 
+## Stored Formats (apply everywhere)
+- **Phone:** digits only, country code included, no `+`, spaces, or dashes. Example: `923001234567` (12 digits). The app normalizes input (`0300...`, `+92...`) to this form before saving and before login lookup.
+- **CNIC:** 13 digits only, dashes stripped. Example: `1234512345671`.
+- Validation layers: Java DTO `@Pattern` (clear error message) → normalization in code → database `CHECK` (last line of defense).
+
+---
+
 ## Tables
 
 ### 1. `users`
@@ -17,10 +24,10 @@
 |---|---|---|---|
 | `id` | `BIGSERIAL` | `PRIMARY KEY` | |
 | `name` | `VARCHAR(100)` | `NOT NULL` | |
-| `phone` | `VARCHAR(20)` | `UNIQUE NOT NULL` | Login / contact identifier |
-| `cnic` | `VARCHAR(20)` | `UNIQUE NOT NULL` | National ID for staff record |
+| `phone` | `VARCHAR(12)` | `UNIQUE NOT NULL CHECK (phone ~ '^[0-9]{12}$')` | Login / contact identifier. Digits only, e.g. `923001234567` |
+| `cnic` | `VARCHAR(13)` | `UNIQUE NOT NULL CHECK (cnic ~ '^[0-9]{13}$')` | National ID for staff record. Digits only, no dashes |
 | `password_hash` | `VARCHAR(255)` | `NOT NULL` | Hashed password |
-| `role` | `VARCHAR(20)` | `NOT NULL` | `ADMIN`, `MANAGER`, `CASHIER` |
+| `role` | `VARCHAR(20)` | `NOT NULL CHECK (role IN ('ADMIN','MANAGER','CASHIER'))` | `ADMIN`, `MANAGER`, `CASHIER` |
 | `active` | `BOOLEAN` | `NOT NULL DEFAULT TRUE` | Soft delete (keeps order/payment history) |
 | `created_at` | `TIMESTAMP` | `NOT NULL DEFAULT NOW()` | |
 
@@ -42,7 +49,7 @@
 |---|---|---|---|
 | `id` | `BIGSERIAL` | `PRIMARY KEY` | |
 | `name` | `VARCHAR(100)` | `NOT NULL` | |
-| `phone` | `VARCHAR(20)` | `UNIQUE NOT NULL` | Lookup for repeat/borrowing customers |
+| `phone` | `VARCHAR(12)` | `UNIQUE NOT NULL CHECK (phone ~ '^[0-9]{12}$')` | Lookup for repeat/borrowing customers. Digits only, e.g. `923001234567` |
 | `current_balance` | `DECIMAL(10,2)` | `NOT NULL DEFAULT 0.00` | Unpaid borrowed amount (no credit limit) |
 | `created_at` | `TIMESTAMP` | `NOT NULL DEFAULT NOW()` | |
 
