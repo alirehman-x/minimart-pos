@@ -1,3 +1,5 @@
+name: mart-pos
+
 services:
   db:
     image: postgres:17
