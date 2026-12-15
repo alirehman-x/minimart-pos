@@ -1,7 +1,10 @@
 import type {
   ApiErrorPayload,
+  CreateProductRequest,
   CreateUserRequest,
   LoginResponse,
+  ProductResponse,
+  UpdatePriceRequest,
   UpdateUserRequest,
   UserResponse,
 } from './types'
@@ -82,6 +85,37 @@ export function deactivateUser(id: number): Promise<UserResponse> {
 
 export function activateUser(id: number): Promise<UserResponse> {
   return apiFetch<UserResponse>(`/api/users/${id}/activate`, {
+    method: 'PATCH',
+  })
+}
+
+export function listProducts(): Promise<ProductResponse[]> {
+  return apiFetch<ProductResponse[]>('/api/products')
+}
+
+export function createProduct(data: CreateProductRequest): Promise<ProductResponse> {
+  return apiFetch<ProductResponse>('/api/products', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+export function restockProduct(id: number, quantity: number): Promise<ProductResponse> {
+  return apiFetch<ProductResponse>(`/api/products/${id}/restock`, {
+    method: 'PATCH',
+    body: JSON.stringify({ quantity }),
+  })
+}
+
+export function updateProductPrices(id: number, data: UpdatePriceRequest): Promise<ProductResponse> {
+  return apiFetch<ProductResponse>(`/api/products/${id}/prices`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  })
+}
+
+export function deactivateProduct(id: number): Promise<ProductResponse> {
+  return apiFetch<ProductResponse>(`/api/products/${id}/deactivate`, {
     method: 'PATCH',
   })
 }
