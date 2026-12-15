@@ -28,6 +28,7 @@ export default function ProductsPage() {
   const [reorderLevel, setReorderLevel] = useState('5')
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [csvStatus, setCsvStatus] = useState('')
 
   // Price edit state (ADMIN only)
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -123,6 +124,40 @@ export default function ProductsPage() {
     }
   }
 
+  async function handleCsvImport(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setCsvStatus('Importing...')
+    const text = await file.text()
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+    const startIdx = lines[0]?.toLowerCase().startsWith('sku,') ? 1 : 0
+    let added = 0
+    let failed = 0
+
+    for (let i = startIdx; i < lines.length; i++) {
+      const [skuVal, barcodeVal, nameVal, costVal, sellVal, stockVal, reorderVal] =
+        lines[i].split(',').map((s) => s.trim())
+      if (!skuVal || !nameVal) continue
+      try {
+        const created = await createProduct({
+          sku: skuVal,
+          barcode: barcodeVal || undefined,
+          name: nameVal,
+          costPrice: Number(costVal),
+          sellPrice: Number(sellVal),
+          stockQty: Number(stockVal || 0),
+          reorderLevel: Number(reorderVal || 5),
+        })
+        setProducts((prev) => [...prev, created])
+        added++
+      } catch {
+        failed++
+      }
+    }
+    setCsvStatus(`CSV import done: ${added} added, ${failed} skipped/failed.`)
+    e.target.value = ''
+  }
+
   return (
     <>
       <div className="card">
@@ -187,6 +222,13 @@ export default function ProductsPage() {
             {submitting ? 'Adding...' : 'Add Product'}
           </button>
         </form>
+        <div style={{ marginTop: 16 }}>
+          <label>
+            Add through CSV (sku,barcode,name,costPrice,sellPrice,stockQty,reorderLevel)
+            <input type="file" accept=".csv,text/csv" onChange={(e) => void handleCsvImport(e)} />
+          </label>
+          {csvStatus && <p>{csvStatus}</p>}
+        </div>
       </div>
 
       <div className="card">
