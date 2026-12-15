@@ -15,8 +15,12 @@ export default function DashboardPage() {
 
       <h3>Available Modules</h3>
       <ul>
-        <li>POS Checkout (All roles — coming in next milestone)</li>
-        <li>Customers &amp; Store Credit (All roles — coming in next milestone)</li>
+        <li>
+          <Link to="/pos">POS Checkout (All roles)</Link>
+        </li>
+        <li>
+          <Link to="/customers">Customers &amp; Store Credit (All roles)</Link>
+        </li>
         {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
           <>
             <li>

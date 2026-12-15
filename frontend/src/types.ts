@@ -62,3 +62,39 @@ export interface UpdatePriceRequest {
   costPrice: number
   sellPrice: number
 }
+
+export type PaymentMethod = 'CASH' | 'CARD' | 'TRANSFER'
+export type PaymentStatus = 'PAID' | 'PARTIAL' | 'UNPAID'
+
+export interface CustomerResponse {
+  id: number
+  name: string
+  phone: string
+  currentBalance: number
+  createdAt: string
+}
+
+export interface CreateCustomerRequest {
+  name: string
+  phone: string
+}
+
+export interface CreateOrderRequest {
+  customerId?: number | null
+  items: { productId: number; qty: number }[]
+  discountAmt: number
+  amountPaid: number
+  method: PaymentMethod
+}
+
+export interface OrderResponse {
+  id: number
+  cashierId: number
+  customerId: number | null
+  subtotal: number
+  discountAmt: number
+  totalAmt: number
+  amountPaid: number
+  paymentStatus: PaymentStatus
+  createdAt: string
+}

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
+import CustomersPage from './pages/CustomersPage'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
+import PosPage from './pages/PosPage'
 import ProductsPage from './pages/ProductsPage'
 import UsersPage from './pages/UsersPage'
 import type { Role } from './types'
@@ -18,6 +20,8 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
       <nav className="nav">
         <div>
           <Link to="/">Dashboard</Link>
+          <Link to="/pos">POS</Link>
+          <Link to="/customers">Customers</Link>
           {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
             <Link to="/products">Inventory</Link>
           )}
@@ -61,6 +65,22 @@ export default function App() {
             element={
               <ProtectedLayout>
                 <DashboardPage />
+              </ProtectedLayout>
+            }
+          />
+          <Route
+            path="/pos"
+            element={
+              <ProtectedLayout>
+                <PosPage />
+              </ProtectedLayout>
+            }
+          />
+          <Route
+            path="/customers"
+            element={
+              <ProtectedLayout>
+                <CustomersPage />
               </ProtectedLayout>
             }
           />

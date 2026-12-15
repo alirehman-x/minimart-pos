@@ -1,8 +1,13 @@
 import type {
   ApiErrorPayload,
+  CreateCustomerRequest,
+  CreateOrderRequest,
   CreateProductRequest,
   CreateUserRequest,
+  CustomerResponse,
   LoginResponse,
+  OrderResponse,
+  PaymentMethod,
   ProductResponse,
   UpdatePriceRequest,
   UpdateUserRequest,
@@ -117,5 +122,38 @@ export function updateProductPrices(id: number, data: UpdatePriceRequest): Promi
 export function deactivateProduct(id: number): Promise<ProductResponse> {
   return apiFetch<ProductResponse>(`/api/products/${id}/deactivate`, {
     method: 'PATCH',
+  })
+}
+
+export function listCustomers(): Promise<CustomerResponse[]> {
+  return apiFetch<CustomerResponse[]>('/api/customers')
+}
+
+export function createCustomer(data: CreateCustomerRequest): Promise<CustomerResponse> {
+  return apiFetch<CustomerResponse>('/api/customers', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+export function repayCustomer(
+  id: number,
+  amount: number,
+  method: PaymentMethod,
+): Promise<CustomerResponse> {
+  return apiFetch<CustomerResponse>(`/api/customers/${id}/repay`, {
+    method: 'POST',
+    body: JSON.stringify({ amount, method }),
+  })
+}
+
+export function listOrders(): Promise<OrderResponse[]> {
+  return apiFetch<OrderResponse[]>('/api/orders')
+}
+
+export function createOrder(data: CreateOrderRequest): Promise<OrderResponse> {
+  return apiFetch<OrderResponse>('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify(data),
   })
 }
