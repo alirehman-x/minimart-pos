@@ -34,3 +34,31 @@ export interface ApiErrorPayload {
   error?: string
   fields?: Record<string, string>
 }
+
+export interface ProductResponse {
+  id: number
+  sku: string
+  barcode: string | null
+  name: string
+  costPrice: number
+  sellPrice: number
+  stockQty: number
+  reorderLevel: number
+  lowStock: boolean
+  active: boolean
+}
+
+export interface CreateProductRequest {
+  sku: string
+  barcode?: string
+  name: string
+  costPrice: number
+  sellPrice: number
+  stockQty: number
+  reorderLevel: number
+}
+
+export interface UpdatePriceRequest {
+  costPrice: number
+  sellPrice: number
+}
