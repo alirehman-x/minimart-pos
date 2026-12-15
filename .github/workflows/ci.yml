@@ -23,7 +23,7 @@ jobs:
           cache: maven
 
       - name: Compile backend & tests
-        run: chmod +x mvnw && ./mvnw clean test-compile -B
+        run: mvn clean test-compile -B
 
   frontend:
     runs-on: ubuntu-latest
