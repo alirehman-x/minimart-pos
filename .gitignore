@@ -34,5 +34,10 @@ build/
 
 ### Local / Secrets / Logs ###
 .env
+.env.local
 application-local.*
 *.log
+
+### Frontend ###
+node_modules/
+dist/
