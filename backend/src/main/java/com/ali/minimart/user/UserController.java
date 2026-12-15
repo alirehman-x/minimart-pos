@@ -47,4 +47,9 @@ public class UserController {
     public UserResponse deactivateUser(@PathVariable Long id) {
         return userService.deactivateUser(id);
     }
+
+    @PatchMapping("/{id}/activate")
+    public UserResponse activateUser(@PathVariable Long id) {
+        return userService.activateUser(id);
+    }
 }

@@ -57,6 +57,13 @@ public class UserService {
         return UserResponse.from(userRepository.save(user));
     }
 
+    @Transactional
+    public UserResponse activateUser(Long id) {
+        User user = findUserOrThrow(id);
+        user.setActive(true);
+        return UserResponse.from(userRepository.save(user));
+    }
+
     private User findUserOrThrow(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
