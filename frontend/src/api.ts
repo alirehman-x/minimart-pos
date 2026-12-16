@@ -47,9 +47,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
       // ignore non-JSON error body
     }
     if (res.status === 401 && !path.endsWith('/api/auth/login')) {
-      localStorage.removeItem('pos_token')
-      localStorage.removeItem('pos_user')
-      window.location.href = '/login'
+      throw new ApiError(res.status, payload.error || 'Session expired or unauthorized (401)', payload.fields)
     }
     throw new ApiError(res.status, payload.error || `Request failed (${res.status})`, payload.fields)
   }
