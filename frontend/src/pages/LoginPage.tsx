@@ -34,7 +34,7 @@ export default function LoginPage() {
     <div className="login-shell">
       <div className="login-brand">
         <div>
-          <span style={{ color: '#34d399', fontSize: 13, fontWeight: 600, letterSpacing: '0.08em' }}>
+          <span style={{ color: '#ff6b00', fontSize: 13, fontWeight: 700, letterSpacing: '0.1em' }}>
             RETAIL POINT OF SALE
           </span>
           <h1>Mini-Mart POS</h1>
