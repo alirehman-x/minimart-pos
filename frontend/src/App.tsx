@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
-import AnalyticsPage from './pages/AnalyticsPage'
 import CustomersPage from './pages/CustomersPage'
-import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import PosPage from './pages/PosPage'
 import ProductsPage from './pages/ProductsPage'
@@ -17,31 +15,51 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <>
-      <nav className="nav">
-        <div>
-          <Link to="/">Dashboard</Link>
-          <Link to="/pos">POS</Link>
-          <Link to="/customers">Customers</Link>
+    <div className="pos-shell">
+      <aside className="pos-sidebar">
+        <div className="pos-logo">
+          <span>MINI-MART</span> POS
+        </div>
+        <nav className="pos-nav">
+          <NavLink to="/" end>
+            POS Checkout
+          </NavLink>
+          <NavLink to="/customers">Customers &amp; Credit</NavLink>
           {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
-            <>
-              <Link to="/products">Inventory</Link>
-              <Link to="/analytics">Analytics</Link>
-            </>
+            <NavLink to="/products">Inventory</NavLink>
           )}
-          {user.role === 'ADMIN' && <Link to="/users">Users</Link>}
-        </div>
-        <div className="actions" style={{ alignItems: 'center' }}>
-          <span>
-            {user.name} ({user.role})
-          </span>
-          <button type="button" className="secondary" onClick={logout}>
-            Logout
-          </button>
-        </div>
-      </nav>
-      <div className="container">{children}</div>
-    </>
+          {user.role === 'ADMIN' && <NavLink to="/users">Staff &amp; Users</NavLink>}
+        </nav>
+      </aside>
+
+      <div className="pos-body">
+        <header className="pos-topbar">
+          <div className="pos-shortcuts">
+            <NavLink to="/" className="shortcut-pill">
+              + New Sale
+            </NavLink>
+            <NavLink to="/customers" className="shortcut-pill">
+              + Credit / Repay
+            </NavLink>
+            {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
+              <NavLink to="/products" className="shortcut-pill">
+                + Stock
+              </NavLink>
+            )}
+          </div>
+          <div className="actions" style={{ alignItems: 'center' }}>
+            <span style={{ fontSize: 13, color: '#94a3b8' }}>
+              <strong style={{ color: '#f8fafc' }}>{user.name}</strong> · {user.role}
+            </span>
+            <button type="button" className="secondary" onClick={logout}>
+              Logout
+            </button>
+          </div>
+        </header>
+
+        <main className="pos-main">{children}</main>
+      </div>
+    </div>
   )
 }
 
@@ -68,14 +86,6 @@ export default function App() {
             path="/"
             element={
               <ProtectedLayout>
-                <DashboardPage />
-              </ProtectedLayout>
-            }
-          />
-          <Route
-            path="/pos"
-            element={
-              <ProtectedLayout>
                 <PosPage />
               </ProtectedLayout>
             }
@@ -94,16 +104,6 @@ export default function App() {
               <ProtectedLayout>
                 <RoleRoute allowed={['ADMIN', 'MANAGER']}>
                   <ProductsPage />
-                </RoleRoute>
-              </ProtectedLayout>
-            }
-          />
-          <Route
-            path="/analytics"
-            element={
-              <ProtectedLayout>
-                <RoleRoute allowed={['ADMIN', 'MANAGER']}>
-                  <AnalyticsPage />
                 </RoleRoute>
               </ProtectedLayout>
             }
