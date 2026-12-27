@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, createCustomer, listCustomers, repayCustomer } from '../api'
+import Pagination from '../components/Pagination'
 import type { CustomerResponse, PaymentMethod } from '../types'
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<CustomerResponse[]>([])
+  const [page, setPage] = useState(1)
+  const pageSize = 10
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -105,7 +108,7 @@ export default function CustomersPage() {
               </tr>
             </thead>
             <tbody>
-              {customers.map((c) => (
+              {customers.slice((page - 1) * pageSize, page * pageSize).map((c) => (
                 <tr key={c.id}>
                   <td>{c.id}</td>
                   <td>{c.name}</td>
@@ -123,6 +126,7 @@ export default function CustomersPage() {
             </tbody>
           </table>
         )}
+        <Pagination page={page} totalItems={customers.length} pageSize={pageSize} onPageChange={setPage} />
       </div>
     </>
   )

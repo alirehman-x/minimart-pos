@@ -8,6 +8,7 @@ import {
   updateProductPrices,
 } from '../api'
 import { useAuth } from '../auth'
+import Pagination from '../components/Pagination'
 import type { ProductResponse } from '../types'
 
 export default function ProductsPage() {
@@ -15,6 +16,8 @@ export default function ProductsPage() {
   const isAdmin = user?.role === 'ADMIN'
 
   const [products, setProducts] = useState<ProductResponse[]>([])
+  const [page, setPage] = useState(1)
+  const pageSize = 10
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -249,7 +252,7 @@ export default function ProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {products.map((p) => (
+              {products.slice((page - 1) * pageSize, page * pageSize).map((p) => (
                 <tr key={p.id}>
                   <td>{p.sku}</td>
                   <td>
@@ -327,6 +330,7 @@ export default function ProductsPage() {
             </tbody>
           </table>
         )}
+        <Pagination page={page} totalItems={products.length} pageSize={pageSize} onPageChange={setPage} />
       </div>
     </>
   )

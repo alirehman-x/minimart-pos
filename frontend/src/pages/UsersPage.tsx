@@ -1,11 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { activateUser, ApiError, createUser, deactivateUser, listUsers, updateUser } from '../api'
+import Pagination from '../components/Pagination'
 import type { Role, UserResponse } from '../types'
 
 const ROLES: Role[] = ['ADMIN', 'MANAGER', 'CASHIER']
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserResponse[]>([])
+  const [page, setPage] = useState(1)
+  const pageSize = 10
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -181,7 +184,7 @@ export default function UsersPage() {
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
+              {users.slice((page - 1) * pageSize, page * pageSize).map((u) => (
                 <tr key={u.id}>
                   <td>{u.id}</td>
                   <td>
@@ -250,6 +253,7 @@ export default function UsersPage() {
             </tbody>
           </table>
         )}
+        <Pagination page={page} totalItems={users.length} pageSize={pageSize} onPageChange={setPage} />
       </div>
     </>
   )

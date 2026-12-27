@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, createOrder, listCustomers, listOrders, listProducts, refundOrder } from '../api'
+import Pagination from '../components/Pagination'
 import type { CustomerResponse, OrderResponse, PaymentMethod, ProductResponse } from '../types'
 
 interface CartItem {
@@ -12,6 +13,8 @@ export default function PosPage() {
   const [customers, setCustomers] = useState<CustomerResponse[]>([])
   const [orders, setOrders] = useState<OrderResponse[]>([])
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const pageSize = 10
   const [cart, setCart] = useState<CartItem[]>([])
 
   const [customerId, setCustomerId] = useState<string>('')
@@ -114,7 +117,10 @@ export default function PosPage() {
           type="text"
           placeholder="Search by name, SKU, or barcode..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(1)
+          }}
           style={{ width: '100%', marginBottom: 12 }}
         />
         <table>
@@ -128,7 +134,7 @@ export default function PosPage() {
             </tr>
           </thead>
           <tbody>
-            {filteredProducts.map((p) => (
+            {filteredProducts.slice((page - 1) * pageSize, page * pageSize).map((p) => (
               <tr key={p.id}>
                 <td>{p.sku}</td>
                 <td>{p.name}</td>
@@ -147,6 +153,7 @@ export default function PosPage() {
             ))}
           </tbody>
         </table>
+        <Pagination page={page} totalItems={filteredProducts.length} pageSize={pageSize} onPageChange={setPage} />
       </div>
 
       <div className="card">
@@ -278,6 +285,7 @@ export default function PosPage() {
             ))}
           </tbody>
         </table>
+        <Pagination page={page} totalItems={filteredProducts.length} pageSize={pageSize} onPageChange={setPage} />
       </div>
     </>
   )
