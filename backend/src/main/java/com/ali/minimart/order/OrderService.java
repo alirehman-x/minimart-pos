@@ -137,4 +137,35 @@ public class OrderService {
 
         return OrderResponse.from(savedOrder);
     }
+
+    @Transactional
+    public OrderResponse refundOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+
+        if (order.isRefunded()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order is already refunded");
+        }
+
+        List<OrderItem> items = orderItemRepository.findByOrderId(orderId);
+        for (OrderItem item : items) {
+            Product product = productRepository.findById(item.getProductId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+            product.setStockQty(product.getStockQty() + item.getQty());
+            productRepository.save(product);
+        }
+
+        BigDecimal unpaid = order.getTotalAmt().subtract(order.getAmountPaid());
+        if (order.getCustomerId() != null && unpaid.compareTo(BigDecimal.ZERO) > 0) {
+            Customer customer = customerRepository.findById(order.getCustomerId()).orElse(null);
+            if (customer != null) {
+                BigDecimal updated = customer.getCurrentBalance().subtract(unpaid).max(BigDecimal.ZERO);
+                customer.setCurrentBalance(updated);
+                customerRepository.save(customer);
+            }
+        }
+
+        order.setRefunded(true);
+        return OrderResponse.from(orderRepository.save(order));
+    }
 }

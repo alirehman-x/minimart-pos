@@ -26,7 +26,9 @@ export default function DashboardPage() {
             <li>
               <Link to="/products">Inventory &amp; Products (Admin / Manager)</Link>
             </li>
-            <li>Sales &amp; Profit Analytics (Admin / Manager — coming in next milestone)</li>
+            <li>
+              <Link to="/analytics">Sales &amp; Profit Analytics (Admin / Manager)</Link>
+            </li>
           </>
         )}
         {user.role === 'ADMIN' && (

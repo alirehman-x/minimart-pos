@@ -35,7 +35,7 @@ public class OrderItem {
     @Column(name = "line_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal lineTotal;
 
-    protected OrderItem() {
+    public OrderItem() {
     }
 
     public Long getId() {

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ApiError, createOrder, listCustomers, listOrders, listProducts } from '../api'
+import { ApiError, createOrder, listCustomers, listOrders, listProducts, refundOrder } from '../api'
 import type { CustomerResponse, OrderResponse, PaymentMethod, ProductResponse } from '../types'
 
 interface CartItem {
@@ -93,6 +93,16 @@ export default function PosPage() {
       setError(err instanceof ApiError ? err.message : 'Checkout failed')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function handleRefund(id: number) {
+    try {
+      const updated = await refundOrder(id)
+      setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)))
+      void loadAll()
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Refund failed')
     }
   }
 
@@ -243,6 +253,7 @@ export default function PosPage() {
               <th>Total</th>
               <th>Paid</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -251,7 +262,18 @@ export default function PosPage() {
                 <td>#{o.id}</td>
                 <td>{o.totalAmt}</td>
                 <td>{o.amountPaid}</td>
-                <td>{o.paymentStatus}</td>
+                <td>{o.refunded ? 'REFUNDED' : o.paymentStatus}</td>
+                <td>
+                  {!o.refunded && (
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => void handleRefund(o.id)}
+                    >
+                      Refund
+                    </button>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

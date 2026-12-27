@@ -1,4 +1,5 @@
 import type {
+  AnalyticsResponse,
   ApiErrorPayload,
   CreateCustomerRequest,
   CreateOrderRequest,
@@ -154,4 +155,14 @@ export function createOrder(data: CreateOrderRequest): Promise<OrderResponse> {
     method: 'POST',
     body: JSON.stringify(data),
   })
+}
+
+export function refundOrder(id: number): Promise<OrderResponse> {
+  return apiFetch<OrderResponse>(`/api/orders/${id}/refund`, {
+    method: 'POST',
+  })
+}
+
+export function getAnalyticsSummary(): Promise<AnalyticsResponse> {
+  return apiFetch<AnalyticsResponse>('/api/analytics/summary')
 }

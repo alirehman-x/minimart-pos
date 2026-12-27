@@ -96,5 +96,15 @@ export interface OrderResponse {
   totalAmt: number
   amountPaid: number
   paymentStatus: PaymentStatus
+  refunded: boolean
   createdAt: string
+}
+
+export interface AnalyticsResponse {
+  totalOrders: number
+  totalRevenue: number
+  totalCost: number
+  totalProfit: number
+  totalUnpaidCredit: number
+  lowStockCount: number
 }

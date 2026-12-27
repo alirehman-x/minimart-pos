@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,5 +37,10 @@ public class OrderController {
             @AuthenticationPrincipal AuthenticatedUser user,
             @Valid @RequestBody CreateOrderRequest request) {
         return orderService.createOrder(user.id(), request);
+    }
+
+    @PostMapping("/{id}/refund")
+    public OrderResponse refundOrder(@PathVariable Long id) {
+        return orderService.refundOrder(id);
     }
 }

@@ -12,6 +12,7 @@ public record OrderResponse(
         BigDecimal totalAmt,
         BigDecimal amountPaid,
         PaymentStatus paymentStatus,
+        boolean refunded,
         LocalDateTime createdAt) {
 
     public static OrderResponse from(Order o) {
@@ -24,6 +25,7 @@ public record OrderResponse(
                 o.getTotalAmt(),
                 o.getAmountPaid(),
                 o.getPaymentStatus(),
+                o.isRefunded(),
                 o.getCreatedAt());
     }
 }

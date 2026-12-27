@@ -33,7 +33,7 @@ public class Customer {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    protected Customer() {
+    public Customer() {
     }
 
     public Long getId() {
