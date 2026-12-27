@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import CustomersPage from './pages/CustomersPage'
@@ -10,6 +10,13 @@ import type { Role } from './types'
 
 function ProtectedLayout({ children }: { children: ReactNode }) {
   const { token, user, logout } = useAuth()
+  const [light, setLight] = useState(() => localStorage.getItem('pos_theme') === 'light')
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark')
+    localStorage.setItem('pos_theme', light ? 'light' : 'dark')
+  }, [light])
+
   if (!token || !user) {
     return <Navigate to="/login" replace />
   }
@@ -35,7 +42,7 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
       <div className="pos-body">
         <header className="pos-topbar">
           <div className="pos-shortcuts">
-            <NavLink to="/" className="shortcut-pill">
+            <NavLink to="/" end className="shortcut-pill">
               + New Sale
             </NavLink>
             <NavLink to="/customers" className="shortcut-pill">
@@ -48,8 +55,15 @@ function ProtectedLayout({ children }: { children: ReactNode }) {
             )}
           </div>
           <div className="actions" style={{ alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: '#94a3b8' }}>
-              <strong style={{ color: '#f8fafc' }}>{user.name}</strong> · {user.role}
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setLight((prev) => !prev)}
+            >
+              {light ? 'Dark Mode' : 'Light Mode'}
+            </button>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+              <strong style={{ color: 'var(--text)' }}>{user.name}</strong> · {user.role}
             </span>
             <button type="button" className="secondary" onClick={logout}>
               Logout
